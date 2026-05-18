@@ -1,4 +1,4 @@
-import {drawBrush, drawLine } from "./brush/brush.js";
+import { change_color, drawBrush, drawLine } from "./brush/brush.js";
 
 import { brush } from "./brush/brush.js";
 
@@ -7,7 +7,7 @@ export const canvas = document.getElementById("canvas");
 export const ctx = canvas.getContext("2d");
 
 export const maskCanvas = document.createElement("canvas");
-export const mask_ctx = maskCanvas.getContext("2d"); 
+export const mask_ctx = maskCanvas.getContext("2d");
 
 
 let mouse_x = 0;
@@ -23,6 +23,7 @@ let isPanning = false;
 let lastMouseX = 0;
 let lastMouseY = 0;
 
+export let isPrompted = false;
 export let isDrawing = false;
 export let lastDrawX = 0;
 export let lastDrawY = 0;
@@ -35,7 +36,7 @@ let camera = {
     zoom: 1
 }
 
-image.src = "../images/I8.png";
+image.src = "../images/I7.png";
 
 image.onload = () => {
 
@@ -43,8 +44,8 @@ image.onload = () => {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 
-    maskCanvas.width = image.width; 
-    maskCanvas.height = image.height; 
+    maskCanvas.width = image.width;
+    maskCanvas.height = image.height;
 
     // desenha imagem
     render();
@@ -53,9 +54,13 @@ image.onload = () => {
 };
 
 function main() {
+    if (isPrompted) {
+        const color = window.prompt("Color name")
+        console.log(color);
+    }
     canvas.addEventListener("pointermove", (event) => {
-        
-        if(isDrawing){
+
+        if (isDrawing) {
             drawLine(
                 lastDrawX,
                 lastDrawY,
@@ -68,7 +73,7 @@ function main() {
 
             render();
         }
-        
+
         const rect = canvas.getBoundingClientRect();
 
         const scaleX = canvas.width / rect.width;
@@ -93,15 +98,15 @@ function main() {
         }
 
         mouse_world_x = (mouse_x / camera.zoom) + camera.x
-        mouse_world_y = (mouse_y / camera.zoom) + camera.y  
+        mouse_world_y = (mouse_y / camera.zoom) + camera.y
 
         render();
     });
 
     canvas.addEventListener("wheel", (event) => {
         event.preventDefault();
-        if(isControlPressed){
-            if(event.deltaY < 0){
+        if (isControlPressed) {
+            if (event.deltaY < 0) {
                 brush.brush_size = Math.max(0, brush.brush_size + 1);
             } else {
                 brush.brush_size = Math.max(0, brush.brush_size - 1);
@@ -133,9 +138,27 @@ function main() {
             event.preventDefault();
             isSpacePressed = true;
         }
-        if(event.code === "ControlLeft"){
+        if (event.code === "ControlLeft") {
             event.preventDefault();
             isControlPressed = true;
+        }
+
+        if (event.code === "Enter") {
+            event.preventDefault();
+            isPrompted = true;
+
+            function get_color(){
+                const color = change_color(window.prompt("Color name"))
+                if (!color) {
+                    alert("Usa uma cor valida, porra");
+                    get_color();
+                }
+            }
+            get_color();
+        }
+
+        if(event.code === "KeyZ" && isControlPressed){
+            ctx.restore();
         }
     });
 
@@ -145,8 +168,12 @@ function main() {
             isSpacePressed = false;
             isPanning = false;
         }
-        if(event.code == "ControlLeft"){
+        if (event.code == "ControlLeft") {
             isControlPressed = false;
+        }
+
+        if (event.code === "Enter") {
+            isPrompted = false;
         }
     });
 
@@ -156,14 +183,15 @@ function main() {
 
             lastMouseX = event.clientX;
             lastMouseY = event.clientY;
-            
+
             return;
         }
         isDrawing = true;
+        ctx.save();
 
         lastDrawX = mouse_world_x;
         lastDrawY = mouse_world_y;
-        
+
         drawBrush(mouse_world_x, mouse_world_y);
     });
 
@@ -222,7 +250,8 @@ function render() {
     o maskCanvas também. tal como a camera.
     a imagem também define o width e height do world. */
     ctx.drawImage(image, 0, 0);
-    ctx.drawImage(maskCanvas,0,0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(maskCanvas, 0, 0);
     ctx.imageSmoothingEnabled = true;
 
     if (!isPanning) {

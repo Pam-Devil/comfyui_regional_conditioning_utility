@@ -1,8 +1,33 @@
 import { mask_ctx } from "../main.js";
-export let brush = {
-    brush_size: 20
+
+export let color_map = {
+    red: "rgba(219, 50, 50, 0.47)",
+    blue: "rgba(50, 137, 219, 0.47)",
+    green: "rgba(50, 219, 50, 0.47)"
 }
 
+export let brush = {
+    brush_size: 20,
+    brush_color: color_map.red
+}
+
+
+
+export function change_color(color){
+    switch(color){
+        case "red":
+            brush.brush_color = color_map[color];
+            return true;
+        case "blue":
+            brush.brush_color = color_map[color];
+            return true;
+        case "green":
+            brush.brush_color = color_map[color];
+            return true;
+        default:
+            return false;
+    }
+}
 
 export function drawLine(x1, y1, x2, y2) {
 
@@ -30,8 +55,7 @@ export function drawBrush(x, y) {
 
     const g = mask_ctx.createRadialGradient(x, y, 0, x, y, brush.brush_size);
 
-    g.addColorStop(0, "rgba(146, 78, 224, 0.2)");
-    g.addColorStop(1, "rgba(255, 255, 255, 0)");
+    g.addColorStop(0, brush.brush_color);
 
     mask_ctx.fillStyle = g;
     mask_ctx.beginPath();
